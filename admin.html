@@ -87,6 +87,24 @@
         </form>
     </div>
 
+    <div class="card" style="border-color: #d4af37;">
+        <h3 style="font-size: 16px; color: #d4af37; margin-bottom: 8px;">⚡ Массовая загрузка вопросов (пачкой по 50–100 шт.)</h3>
+        <form action="/api/admin/import" method="POST">
+            <label>Пароль администратора *</label>
+            <input type="password" name="password" value="paster2027" required>
+            
+            <label>Вставьте готовый JSON-список вопросов от нейросети *</label>
+            <textarea name="raw_json" rows="5" placeholder='[{"topic": "Клетка", "text": "...", "options": ["1", "2", "3", "4"], "correct_option": "1", "explanation": "..."}]' required></textarea>
+            
+            <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; margin-top: 10px;">
+                <input type="checkbox" name="clear_templates" value="yes" style="width: auto;" checked>
+                <span>Очистить старые шаблонные заглушки («[Задание №...]») перед загрузкой</span>
+            </label>
+            
+            <button type="submit" class="btn" style="background: #d4af37; color: #111312;">🚀 Загрузить пачку в базу</button>
+        </form>
+    </div>
+    
     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
         <span style="font-size: 13px; color: #8c9690; font-weight: 700;">СПИСОК ВОПРОСОВ В БАЗЕ</span>
         <select id="filter-topic" onchange="loadList()" style="width: auto; padding: 6px 12px;">

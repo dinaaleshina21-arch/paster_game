@@ -183,3 +183,41 @@ async def admin_delete(password: str = Form(...), q_id: int = Form(...)):
     conn.commit()
     conn.close()
     return {"status": "deleted"}
+import json
+
+@app.post("/api/admin/import")
+async def admin_import(password: str = Form(...), raw_json: str = Form(...), clear_templates: str = Form("no")):
+    if password != ADMIN_PASSWORD:
+        raise HTTPException(status_code=403, detail="Неверный пароль администратора")
+    try:
+        items = json.loads(raw_json)
+    except Exception:
+        raise HTTPException(status_code=400, detail="Ошибка формата JSON. Проверьте скобки.")
+
+    conn = sqlite3.connect(DB_NAME)
+    cur = conn.cursor()
+    
+    # Если стоит галочка «Удалить шаблонные заглушки», чистим старые авто-вопросы
+    if clear_templates == "yes":
+        cur.execute("DELETE FROM questions WHERE text LIKE '[Задание №%'")
+
+    rows = [
+        (
+            item.get("topic", "Клетка"),
+            item.get("char_name", "Профессор Сова"),
+            item.get("char_phrase", "Изучим препарат внимательнее..."),
+            item["text"],
+            item["options"][0], item["options"][1], item["options"][2], item["options"][3],
+            item["correct_option"],
+            item["explanation"],
+            item.get("media_url", "")
+        )
+        for item in items
+    ]
+    cur.executemany("""
+        INSERT INTO questions (topic, char_name, char_phrase, text, opt1, opt2, opt3, opt4, correct_option, explanation, media_url)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    """, rows)
+    conn.commit()
+    conn.close()
+    return RedirectResponse(url="/admin?saved=1", status_code=303)
