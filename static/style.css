@@ -1,0 +1,30 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: radial-gradient(circle at top, #1f2421 0%, #111312 80%); color: #f4efe6; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 16px; }
+.w-full.max-w-md { width: 100%; max-width: 440px; background: #181a19; border-radius: 20px; padding: 22px; border: 1px solid #2d3330; box-shadow: 0 25px 60px rgba(0,0,0,0.8); }
+.border-\[\#2e241d\] { border: 1px solid #262b28; border-radius: 14px; padding: 18px; }
+.flex.items-center.justify-between { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #262b28; padding-bottom: 12px; margin-bottom: 14px; font-size: 12px; color: #d4af37; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
+.w-full.bg-\[\#261f1a\] { width: 100%; height: 6px; background: #262b28; border-radius: 99px; margin-bottom: 20px; overflow: hidden; }
+#progress-bar { height: 100%; background: linear-gradient(90deg, #2e6f40, #d4af37); transition: width 0.4s; }
+.flex.items-start { display: flex; gap: 12px; background: #212523; padding: 14px; border-radius: 12px; border-left: 3px solid #d4af37; margin-bottom: 18px; }
+#mascot-avatar { width: 44px; height: 44px; background: #161917; border: 1px solid #343b37; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 22px; flex-shrink: 0; }
+#mascot-name { font-size: 12px; font-weight: 700; color: #d4af37; margin-bottom: 3px; }
+#mascot-speech { font-size: 12px; color: #cfd6d2; line-height: 1.4; }
+#media-container { width: 100%; height: 150px; background: #0f1110; border: 1px solid #2d3330; border-radius: 12px; margin-bottom: 18px; display: flex; align-items: center; justify-content: center; overflow: hidden; text-align: center; color: #7c8781; font-size: 12px; }
+#media-img { width: 100%; height: 100%; object-fit: cover; }
+h2 { font-size: 16px; font-weight: 600; line-height: 1.45; color: #f7f3eb; margin-bottom: 18px; }
+#options-container { display: flex; flex-direction: column; gap: 10px; }
+.acad-btn { width: 100%; text-align: left; padding: 14px 16px; border-radius: 12px; background: #f4efe6; border: 2px solid #dcd3c4; color: #181a19; font-size: 13.5px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 12px; transition: 0.15s; text-decoration: none; box-shadow: 0 3px 0 #bfb5a4; }
+.acad-btn:hover:not(:disabled) { background: #ffffff; border-color: #2e6f40; transform: translateY(-1px); }
+.acad-btn:active:not(:disabled) { transform: translateY(2px); box-shadow: none; }
+.acad-btn span:first-child { width: 26px; height: 26px; border-radius: 7px; background: #181a19; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; color: #d4af37; flex-shrink: 0; }
+#feedback-box { margin-top: 16px; padding: 14px; border-radius: 12px; font-size: 12.5px; line-height: 1.45; border: 1px solid #2e6f40; background: #16291d; color: #d1fae5; }
+#next-btn, #finish-screen a { justify-content: center; background: #2e6f40; color: #ffffff; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; margin-top: 16px; border: none; box-shadow: 0 4px 0 #1b4326; }
+#next-btn:hover, #finish-screen a:hover { background: #38824d; }
+#finish-screen { text-align: center; padding: 12px 0; }
+#finish-screen h3 { font-size: 20px; margin: 10px 0; color: #f7f3eb; }
+#finish-screen p { font-size: 13px; color: #cfd6d2; line-height: 1.5; margin-bottom: 18px; }
+.hidden { display: none !important; }
+.fb-win { background: #16291d !important; border-color: #2e6f40 !important; color: #86efac !important; }
+.fb-fail { background: #2d1414 !important; border-color: #991b1b !important; color: #fca5a5 !important; }
+.btn-win { background: #1c3826 !important; border-color: #2e6f40 !important; color: #ffffff !important; box-shadow: none !important; }
+.btn-fail { background: #3b1717 !important; border-color: #991b1b !important; color: #fca5a5 !important; box-shadow: none !important; }

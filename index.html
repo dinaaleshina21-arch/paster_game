@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Метод Пастера | Кабинет Естествоиспытателя</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center p-4">
+    <div class="w-full max-w-md">
+        <div class="border-[#2e241d]">
+            <div class="flex items-center justify-between">
+                <span id="topic-badge">Архив Пастера...</span>
+                <div>
+                    <span style="margin-right: 10px;">⚗️ <span id="hearts-count">3</span></span>
+                    <span>📜 <span id="xp-score">0</span> балл.</span>
+                </div>
+            </div>
+            <div class="w-full bg-[#261f1a]">
+                <div id="progress-bar" style="width: 0%"></div>
+            </div>
+            <div id="game-screen">
+                <div class="flex items-start">
+                    <div id="mascot-avatar">🦉</div>
+                    <div>
+                        <div id="mascot-name">Наставник</div>
+                        <div id="mascot-speech">Подготовка препаратов...</div>
+                    </div>
+                </div>
+
+                <!-- Вопрос и варианты ответов сразу на первом экране -->
+                <h2 id="question-text">Загружаем рукопись...</h2>
+                <div id="options-container"></div>
+
+                <!-- Плашка с текстовым разбором ФИПИ (появляется после ответа) -->
+                <div id="feedback-box" class="hidden"></div>
+
+                <!-- Окно для 3D-препарата (появляется ПОСЛЕ ответа ниже текста, но выше кнопки) -->
+                <div id="media-container" class="hidden" style="margin-top: 14px; margin-bottom: 0;">
+                    <div id="media-placeholder">
+                        <span style="font-size: 22px; display: block; margin-bottom: 4px; opacity: 0.7;">🔬</span>
+                        <span>3D-иллюстрация к разбору препарата</span>
+                    </div>
+                    <img id="media-img" src="" alt="3D препарат" class="hidden">
+                </div>
+
+                <button id="next-btn" onclick="nextQuestion()" class="acad-btn hidden">Следующий препарат ➔</button>
+            </div>
+
+            <div id="finish-screen" class="hidden">
+                <div style="font-size: 38px;">🏛️</div>
+                <h3>Практикум завершён</h3>
+                <p>
+                    Ваш результат: <strong style="color: #d4af37;" id="final-xp">0</strong> баллов (осталось колб: <span id="final-hearts">3</span>).<br><br>
+                    Откройте полный доступ к <strong>40+ разделам биологии ЕГЭ в 3D</strong> и заберите авторский атлас с ключами ФИПИ.
+                </p>
+                <a href="https://vk.com" target="_blank" class="acad-btn">Открыть полный доступ • 499 ₽</a>
+                <button onclick="restartGame()" class="acad-btn" style="background: transparent; border: 1px solid #343b37; color: #9c8775; justify-content: center; margin-top: 10px; box-shadow: none;">Повторить практикум</button>
+            </div>
+        </div>
+    </div>
+    <script src="/static/script.js"></script>
+</body>
+</html>
