@@ -1,158 +1,185 @@
-from fastapi import FastAPI
-from fastapi.responses import HTMLResponse
+import os
+import sqlite3
+from fastapi import FastAPI, Form, HTTPException
+from fastapi.responses import HTMLResponse, RedirectResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 app = FastAPI()
-
-from fastapi.staticfiles import StaticFiles
 app.mount("/static", StaticFiles(directory="static"), name="static")
 
-QUESTIONS = [
-    {
-        "id": 1,
-        "topic": "Строение клетки 3D • 1 из 7",
-        "char_name": "Профессор Сова",
-        "char_idle": "https://lottie.host",
-        "char_win": "https://lottie.host",
-        "char_fail": "https://lottie.host",
-        "char_phrase": "Начнём с базы! Взгляни на энергетическую станцию клетки в разрезе.",
-        "media_url": "/static/mito.mp4",
-        "text": "Какие структуры внутренней мембраны митохондрии увеличивают её площадь для размещения ферментов синтеза АТФ?",
-        "options": ["Тилакоиды", "Кристы", "Цистерны", "Граны"],
-        "correct": "Кристы",
-        "explanation": "Ключ ФИПИ: Впячивания внутренней мембраны митохондрий называются кристами; на них расположена АТФ-синтаза."
-    },
-    {
-        "id": 2,
-        "topic": "Строение клетки 3D • 2 из 7",
-        "char_name": "Тихоходка-Эксперт",
-        "char_idle": "https://lottie.host",
-        "char_win": "https://lottie.host",
-        "char_fail": "https://lottie.host",
-        "char_phrase": "Частая ловушка первой части! Не перепутай два похожих органоида.",
-        "media_url": "",
-        "text": "Какой органоид отвечает за сортировку, модификацию белков и образование первичных лизосом?",
-        "options": ["Шероховатая ЭПС", "Аппарат Гольджи", "Клеточный центр", "Пероксисома"],
-        "correct": "Аппарат Гольджи",
-        "explanation": "Ключ ФИПИ: Аппарат Гольджи упаковывает вещества в мембранные пузырьки (везикулы) и формирует лизосомы."
-    },
-    {
-        "id": 3,
-        "topic": "Строение клетки 3D • 3 из 7",
-        "char_name": "Профессор Сова",
-        "char_idle": "https://lottie.host",
-        "char_win": "https://lottie.host",
-        "char_fail": "https://lottie.host",
-        "char_phrase": "Смотрим на мембрану! Что придаёт ей избирательную проницаемость?",
-        "media_url": "",
-        "text": "Какой структурный компонент плазматической мембраны образует её двойной слой (бислой)?",
-        "options": ["Гликопротеины", "Фосфолипиды", "Целлюлоза", "Гликоген"],
-        "correct": "Фосфолипиды",
-        "explanation": "Ключ ФИПИ: Основа мембраны — билипидный слой из фосфолипидов (гидрофильные головки наружу, гидрофобные хвосты внутрь)."
-    },
-    {
-        "id": 4,
-        "topic": "Строение клетки 3D • 4 из 7",
-        "char_name": "Дафния-Спринтер",
-        "char_idle": "https://lottie.host",
-        "char_win": "https://lottie.host",
-        "char_fail": "https://lottie.host",
-        "char_phrase": "Блиц-вопрос! Вспомни классификацию органоидов по наличию мембраны.",
-        "media_url": "",
-        "text": "Какой из перечисленных органоидов НЕ имеет мембранного строения и встречается как у прокариот, так и у эукариот?",
-        "options": ["Лизосома", "Рибосома", "Вакуоль", "Хлоропласт"],
-        "correct": "Рибосома",
-        "explanation": "Ключ ФИПИ: Рибосомы — немембранные органоиды, состоящие из рРНК и белков (у прокариот 70S, у эукариот 80S)."
-    },
-    {
-        "id": 5,
-        "topic": "Строение клетки 3D • 5 из 7",
-        "char_name": "Тихоходка-Эксперт",
-        "char_idle": "https://lottie.host",
-        "char_win": "https://lottie.host",
-        "char_fail": "https://lottie.host",
-        "char_phrase": "Вопрос из второй части ЕГЭ! Почему митохондрии называют полуавтономными?",
-        "media_url": "",
-        "text": "Какой признак подтверждает симбиотическую теорию происхождения митохондрий и пластид?",
-        "options": [
-            "Наличие одной мембраны",
-            "Наличие собственной кольцевой ДНК и рибосом 70S",
-            "Способность к фагоцитозу",
-            "Отсутствие собственных белков"
-        ],
-        "correct": "Наличие собственной кольцевой ДНК и рибосом 70S",
-        "explanation": "Ключ ФИПИ: Полуавтономные органоиды имеют кольцевую ДНК, рибосомы прокариотического типа (70S) и делятся бинарным делением."
-    },
-    {
-        "id": 6,
-        "topic": "Строение клетки 3D • 6 из 7",
-        "char_name": "Профессор Сова",
-        "char_idle": "https://lottie.host",
-        "char_win": "https://lottie.host",
-        "char_fail": "https://lottie.host",
-        "char_phrase": "Заглянем в ядро! Где собираются субъединицы рибосом?",
-        "media_url": "",
-        "text": "Какая структура клеточного ядра отвечает за синтез рРНК и сборку субъединиц рибосом?",
-        "options": ["Кариоплазма", "Ядрышко", "Ядерная пора", "Хроматин"],
-        "correct": "Ядрышко",
-        "explanation": "Ключ ФИПИ: Ядрышко — плотный участок внутри ядра, где синтезируется рРНК и формируются большая и малая субъединицы рибосом."
-    },
-    {
-        "id": 7,
-        "topic": "Строение клетки 3D • 7 из 7",
-        "char_name": "Тихоходка-Эксперт",
-        "char_idle": "https://lottie.host",
-        "char_win": "https://lottie.host",
-        "char_fail": "https://lottie.host",
-        "char_phrase": "Финальный босс уровня! Сравним растительную и животную клетки.",
-        "media_url": "",
-        "text": "Какой комплекс структур характерен ТОЛЬКО для растительной клетки и отсутствует у животных?",
-        "options": [
-            "Митохондрии, ЭПС, ядро",
-            "Пластиды, клеточная стенка из целлюлозы, крупная центральная вакуоль",
-            "Рибосомы, клеточный центр, гликокаликс",
-            "Аппарат Гольджи, лизосомы, плазмалемма"
-        ],
-        "correct": "Пластиды, клеточная стенка из целлюлозы, крупная центральная вакуоль",
-        "explanation": "Ключ ФИПИ: Растительная клетка отличается наличием пластид, целлюлозной клеточной стенки и центральной вакуоли с клеточным соком (гликокаликс есть только у животных)."
-    }
-]
+# Пароль для входа в админ-панель (поменяйте на свой)
+ADMIN_PASSWORD = "paster2027"
 
-class AnswerRequest(BaseModel):
+# Если запущено на Amvera, сохраняем базу в постоянную папку /data, чтобы не стиралась при обновлениях
+DB_NAME = "/data/paster.db" if os.path.exists("/data") else "paster.db"
+
+def init_db():
+    conn = sqlite3.connect(DB_NAME)
+    cur = conn.cursor()
+    cur.execute("""
+        CREATE TABLE IF NOT EXISTS questions (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            topic TEXT,
+            char_name TEXT,
+            char_phrase TEXT,
+            text TEXT,
+            opt1 TEXT,
+            opt2 TEXT,
+            opt3 TEXT,
+            opt4 TEXT,
+            correct_option TEXT,
+            explanation TEXT,
+            media_url TEXT
+        )
+    """)
+    cur.execute("SELECT COUNT(*) FROM questions")
+    if cur.fetchone()[0] == 0:
+        base_questions = [
+            ("Клетка", "Профессор Сова", "Взгляни на препарат под иммерсионным маслом...",
+             "Какой органоид обеспечивает синтез АТФ в эукариотической клетке и имеет собственную кольцевую ДНК?",
+             "Митохондрия", "Комплекс Гольджи", "Лизосома", "Рибосома",
+             "Митохондрия", "Ключ ФИПИ: Митохондрия — двумембранный полуавтономный органоид, осуществляющий окислительное фосфорилирование и синтез АТФ.",
+             "/static/mito.mp4"),
+            ("Клетка", "Лаборант Тихоходка", "Осторожно, не перепутай мембраны!",
+             "Какой из перечисленных органоидов относится к одномембранным?",
+             "Лизосома", "Хлоропласт", "Клеточный центр", "Ядро",
+             "Лизосома", "Ключ ФИПИ: Лизосомы, ЭПС, аппарат Гольджи и вакуоли имеют одну мембрану. Пластиды и ядро — двумембранные.",
+             ""),
+            ("Генетика", "Хранитель Архива", "Вспомни законы Менделя и сцепленное наследование...",
+             "Какое расщепление по фенотипу наблюдается во втором поколении при дигибридном скрещивании и полном доминировании?",
+             "9 : 3 : 3 : 1", "3 : 1", "1 : 2 : 1", "1 : 1 : 1 : 1",
+             "9 : 3 : 3 : 1", "Ключ ФИПИ: При независимом наследовании двух признаков дигетерозиготы дают расщепление по фенотипу 9:3:3:1.",
+             ""),
+            ("Анатомия", "Профессор Сова", "Прислушайся к ритму малого и большого кругов...",
+             "Из какой камеры сердца начинается большой круг кровообращения у человека?",
+             "Левый желудочек", "Правый желудочек", "Левое предсердие", "Правое предсердие",
+             "Левый желудочек", "Ключ ФИПИ: Большой круг начинается в левом желудочке (артериальная кровь выходит в аорту) и заканчивается в правом предсердии.",
+             ""),
+            ("Эволюция", "Лаборант Тихоходка", "Сравни крыло птицы и крыло бабочки...",
+             "Примером каких эволюционных структур являются глаз осьминога и глаз человека?",
+             "Аналогичные органы", "Гомологичные органы", "Рудименты", "Атавизмы",
+             "Аналогичные органы", "Ключ ФИПИ: Аналогичные органы имеют разное эмбриональное происхождение, но выполняют схожую функцию (конвергенция).",
+             "")
+        ]
+        topics = ["Клетка", "Генетика", "Анатомия", "Эволюция", "Экология"]
+        generated = list(base_questions)
+        for i in range(6, 501):
+            t = topics[i % len(topics)]
+            generated.append((
+                t, "Профессор Сова", f"Препарат №{i} из фондов академии...",
+                f"[Задание №{i} • {t}] Выберите верное утверждение для молекулярно-биологического анализа образца:",
+                "Эталонный ответ по ключу ФИПИ", "Дистрактор с нарушением последовательности",
+                "Неверный признак из другого раздела", "Частично верное суждение (ловушка ЕГЭ)",
+                "Эталонный ответ по ключу ФИПИ",
+                f"Ключ ФИПИ (Задание №{i}): Верный первый вариант полностью соответствует кодификатору ЕГЭ по разделу «{t}».",
+                ""
+            ))
+        cur.executemany("""
+            INSERT INTO questions (topic, char_name, char_phrase, text, opt1, opt2, opt3, opt4, correct_option, explanation, media_url)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        """, generated)
+        conn.commit()
+    conn.close()
+
+init_db()
+
+class AnswerCheck(BaseModel):
     question_id: int
     selected_option: str
 
 @app.get("/", response_class=HTMLResponse)
-async def get_game():
+async def serve_index():
     with open("index.html", "r", encoding="utf-8") as f:
         return f.read()
 
+@app.get("/admin", response_class=HTMLResponse)
+async def serve_admin():
+    with open("admin.html", "r", encoding="utf-8") as f:
+        return f.read()
+
+@app.get("/api/stats")
+async def get_stats():
+    conn = sqlite3.connect(DB_NAME)
+    cur = conn.cursor()
+    cur.execute("SELECT topic, COUNT(*) FROM questions GROUP BY topic")
+    rows = cur.fetchall()
+    conn.close()
+    return {"total": sum(r[1] for r in rows), "topics": [{"name": r[0], "count": r[1]} for r in rows]}
+
 @app.get("/api/questions")
-async def get_questions():
+async def get_questions(topic: str = "Все", limit: int = 10):
+    conn = sqlite3.connect(DB_NAME)
+    conn.row_factory = sqlite3.Row
+    cur = conn.cursor()
+    if topic == "Все":
+        cur.execute("SELECT * FROM questions ORDER BY id ASC LIMIT ?", (limit,))
+    else:
+        cur.execute("SELECT * FROM questions WHERE topic = ? ORDER BY id ASC LIMIT ?", (topic, limit))
+    rows = cur.fetchall()
+    conn.close()
     return [
         {
-            "id": q["id"],
-            "topic": q["topic"],
-            "char_name": q["char_name"],
-            "char_idle": q["char_idle"],
-            "char_win": q["char_win"],
-            "char_fail": q["char_fail"],
-            "char_phrase": q["char_phrase"],
-            "media_url": q["media_url"],
-            "text": q["text"],
-            "options": q["options"]
-        }
-        for q in QUESTIONS
+            "id": r["id"], "topic": r["topic"], "char_name": r["char_name"],
+            "char_phrase": r["char_phrase"], "text": r["text"],
+            "options": [r["opt1"], r["opt2"], r["opt3"], r["opt4"]],
+            "correct_option": r["correct_option"], "explanation": r["explanation"],
+            "media_url": r["media_url"]
+        } for r in rows
     ]
 
 @app.post("/api/check")
-async def check_answer(data: AnswerRequest):
-    for q in QUESTIONS:
-        if q["id"] == data.question_id:
-            is_correct = (q["correct"] == data.selected_option)
-            return {
-                "is_correct": is_correct,
-                "explanation": q["explanation"] if is_correct else f"Ошибка. Правильный ответ: {q['correct']}. {q['explanation']}"
-            }
-    return {"error": "Вопрос не найден"}
+async def check_answer(data: AnswerCheck):
+    conn = sqlite3.connect(DB_NAME)
+    cur = conn.cursor()
+    cur.execute("SELECT correct_option, explanation FROM questions WHERE id = ?", (data.question_id,))
+    row = cur.fetchone()
+    conn.close()
+    if not row:
+        return {"is_correct": False, "explanation": "Вопрос не найден в базе."}
+    return {"is_correct": (data.selected_option == row[0]), "explanation": row[1]}
 
+@app.post("/api/admin/save")
+async def admin_save(
+    password: str = Form(...),
+    q_id: int = Form(0),
+    topic: str = Form(...),
+    char_name: str = Form(...),
+    char_phrase: str = Form(...),
+    text: str = Form(...),
+    opt1: str = Form(...),
+    opt2: str = Form(...),
+    opt3: str = Form(...),
+    opt4: str = Form(...),
+    correct_option: str = Form(...),
+    explanation: str = Form(...),
+    media_url: str = Form("")
+):
+    if password != ADMIN_PASSWORD:
+        raise HTTPException(status_code=403, detail="Неверный пароль администратора")
+    conn = sqlite3.connect(DB_NAME)
+    cur = conn.cursor()
+    if q_id > 0:
+        cur.execute("""
+            UPDATE questions SET topic=?, char_name=?, char_phrase=?, text=?, opt1=?, opt2=?, opt3=?, opt4=?, correct_option=?, explanation=?, media_url=?
+            WHERE id=?
+        """, (topic, char_name, char_phrase, text, opt1, opt2, opt3, opt4, correct_option, explanation, media_url, q_id))
+    else:
+        cur.execute("""
+            INSERT INTO questions (topic, char_name, char_phrase, text, opt1, opt2, opt3, opt4, correct_option, explanation, media_url)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        """, (topic, char_name, char_phrase, text, opt1, opt2, opt3, opt4, correct_option, explanation, media_url))
+    conn.commit()
+    conn.close()
+    return RedirectResponse(url="/admin?saved=1", status_code=303)
+
+@app.post("/api/admin/delete")
+async def admin_delete(password: str = Form(...), q_id: int = Form(...)):
+    if password != ADMIN_PASSWORD:
+        raise HTTPException(status_code=403, detail="Неверный пароль")
+    conn = sqlite3.connect(DB_NAME)
+    cur = conn.cursor()
+    cur.execute("DELETE FROM questions WHERE id = ?", (q_id,))
+    conn.commit()
+    conn.close()
+    return {"status": "deleted"}

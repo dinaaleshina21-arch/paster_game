@@ -2,54 +2,122 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Метод Пастера | Кабинет Естествоиспытателя</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Метод Пастера | Академия Биологии</title>
     <link rel="stylesheet" href="/static/style.css">
-    <script src="https://unpkg.com/@lottiefiles/lottie-player@latest/dist/lottie-player.js"></script>
+    <script src="https://unpkg.com"></script>
 </head>
-<body class="min-h-screen flex flex-col items-center justify-center p-4">
-    <div class="w-full max-w-md">
-        <div class="border-[#2e241d]">
-            <div class="flex items-center justify-between">
-                <span id="topic-badge">Архив Пастера...</span>
-                <div>
-                    <span style="margin-right: 10px;">⚗️ <span id="hearts-count">3</span></span>
-                    <span>📜 <span id="xp-score">0</span> балл.</span>
-                </div>
+<body>
+
+    <!-- ВЕРХНЯЯ ПАНЕЛЬ ПРИЛОЖЕНИЯ (APP BAR) -->
+    <header class="app-header">
+        <div class="brand">
+            <span class="brand-icon">🏛️</span>
+            <div>
+                <div class="brand-title">МЕТОД ПАСТЕРА</div>
+                <div class="brand-sub" id="header-sub">Академия Биологии ЕГЭ</div>
             </div>
-            <div class="w-full bg-[#261f1a]">
+        </div>
+        <div class="header-stats">
+            <span class="stat-pill">⚗️ <strong id="hearts-count">3</strong></span>
+            <span class="stat-pill gold">📜 <strong id="xp-score">0</strong></span>
+        </div>
+    </header>
+
+    <!-- ОСНОВНАЯ РАБОЧАЯ ОБЛАСТЬ -->
+    <main class="app-content">
+
+        <!-- ЭКРАН 1: ДОМАШНЯЯ СТРАНИЦА (ВЫБОР ТЕМЫ ИЗ БАЗЫ) -->
+        <section id="tab-home" class="screen">
+            <div class="hero-card">
+                <span class="badge-gold">БАНК ЗАДАНИЙ ФИПИ • <span id="total-db-count">500</span> ВОПРОСОВ</span>
+                <h1>3D-Практикум по биологии</h1>
+                <p>Выберите раздел из архива для тренировки с объёмными препаратами и ключами проверки.</p>
+                <button onclick="startTopic('Все')" class="acad-btn primary-btn">Начать общий практикум ➔</button>
+            </div>
+
+            <div class="section-title">Разделы в базе данных</div>
+            <div id="topics-grid" class="topics-grid"></div>
+        </section>
+
+        <!-- ЭКРАН 2: ТРЕНАЖЁР (ПРАКТИКУМ) -->
+        <section id="tab-practice" class="screen hidden">
+            <div class="practice-top">
+                <span id="topic-badge">Раздел</span>
+                <span id="q-counter">1 / 10</span>
+            </div>
+            <div class="progress-track">
                 <div id="progress-bar" style="width: 0%"></div>
             </div>
+
             <div id="game-screen">
-                <div class="flex items-start">
-                    <lottie-player id="mascot-lottie" src="/static/mascot.json" background="transparent" speed="1" style="width: 54px; height: 54px; flex-shrink: 0;" loop autoplay></lottie-player>
+                <div class="mascot-box">
+                    <lottie-player id="mascot-lottie" src="/static/mascot.json" background="transparent" speed="1" style="width: 52px; height: 52px; flex-shrink: 0;" loop autoplay></lottie-player>
                     <div>
                         <div id="mascot-name">Наставник</div>
                         <div id="mascot-speech">Подготовка препаратов...</div>
                     </div>
                 </div>
+
                 <h2 id="question-text">Загружаем рукопись...</h2>
                 <div id="options-container"></div>
+
                 <div id="feedback-box" class="hidden"></div>
-                <div id="media-container" class="hidden" style="margin-top: 14px; margin-bottom: 0; height: 210px;">
+
+                <div id="media-container" class="hidden">
                     <div id="media-placeholder">
                         <span style="font-size: 22px; display: block; margin-bottom: 4px; opacity: 0.7;">🔬</span>
                         <span>3D-иллюстрация к разбору препарата</span>
                     </div>
-                    <video id="media-video" src="" autoplay loop muted playsinline class="hidden" style="width: 100%; height: 100%; object-fit: cover;"></video>
+                    <video id="media-video" src="" autoplay loop muted playsinline class="hidden"></video>
                     <img id="media-img" src="" alt="3D препарат" class="hidden">
                 </div>
-                <button id="next-btn" onclick="nextQuestion()" class="acad-btn hidden">Следующий препарат ➔</button>
+
+                <button id="next-btn" onclick="nextQuestion()" class="acad-btn primary-btn hidden">Следующий препарат ➔</button>
             </div>
-            <div id="finish-screen" class="hidden">
-                <div style="font-size: 38px;">🏛️</div>
-                <h3>Практикум завершён</h3>
-                <p>Ваш результат: <strong style="color: #d4af37;" id="final-xp">0</strong> баллов (осталось колб: <span id="final-hearts">3</span>).<br><br>Откройте полный доступ к <strong>40+ разделам биологии ЕГЭ в 3D</strong> и заберите авторский атлас с ключами ФИПИ.</p>
-                <a href="https://vk.com" target="_blank" class="acad-btn">Открыть полный доступ • 499 ₽</a>
-                <button onclick="restartGame()" class="acad-btn" style="background: transparent; border: 1px solid #343b37; color: #9c8775; justify-content: center; margin-top: 10px; box-shadow: none;">Повторить практикум</button>
+
+            <div id="finish-screen" class="hidden finish-box">
+                <div style="font-size: 42px;">🏆</div>
+                <h3>Модуль пройден!</h3>
+                <p>Заработано: <strong style="color: #d4af37;" id="final-xp">0</strong> баллов. Откройте все 500+ заданий с 3D-анимациями и PDF-атласом ФИПИ.</p>
+                <button onclick="switchTab('course')" class="acad-btn primary-btn">Открыть полный доступ • 499 ₽</button>
+                <button onclick="restartGame()" class="acad-btn ghost-btn">Пройти модуль ещё раз</button>
             </div>
-        </div>
-    </div>
+        </section>
+
+        <!-- ЭКРАН 3: ПОЛНЫЙ КУРС И АТЛАС -->
+        <section id="tab-course" class="screen hidden">
+            <div class="hero-card">
+                <span class="badge-gold">ЗАКРЫТЫЙ ДОСТУП</span>
+                <h1>Атлас Пастера: 3D-Биология</h1>
+                <p>Полный доступ ко всем 500+ заданиям базы, 3D-моделям процессов (митоз, мейоз, биосинтез, анатомия) и шпаргалкам по ключам ФИПИ.</p>
+                <ul class="perks-list">
+                    <li>✓ Все 40+ тем кодификатора ЕГЭ в 3D</li>
+                    <li>✓ Видеоразборы сложных заданий 2-й части</li>
+                    <li>✓ Безлимитные попытки и статистика ошибок</li>
+                </ul>
+                <a href="https://vk.com" target="_blank" class="acad-btn primary-btn">Оформить доступ • 499 ₽</a>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- НИЖНЯЯ НАВИГАЦИОННАЯ ПАНЕЛЬ (BOTTOM TAB BAR) -->
+    <nav class="bottom-nav">
+        <button class="nav-item active" id="nav-home" onclick="switchTab('home')">
+            <span class="nav-icon">🏛️</span>
+            <span class="nav-label">Главная</span>
+        </button>
+        <button class="nav-item" id="nav-practice" onclick="switchTab('practice')">
+            <span class="nav-icon">🔬</span>
+            <span class="nav-label">Тренировка</span>
+        </button>
+        <button class="nav-item" id="nav-course" onclick="switchTab('course')">
+            <span class="nav-icon">📜</span>
+            <span class="nav-label">Курс 3D</span>
+        </button>
+    </nav>
+
     <script src="/static/script.js"></script>
 </body>
 </html>

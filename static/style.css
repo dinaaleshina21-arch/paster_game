@@ -1,30 +1,69 @@
-* { box-sizing: border-box; margin: 0; padding: 0; }
-body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: radial-gradient(circle at top, #1f2421 0%, #111312 80%); color: #f4efe6; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 16px; }
-.w-full.max-w-md { width: 100%; max-width: 440px; background: #181a19; border-radius: 20px; padding: 22px; border: 1px solid #2d3330; box-shadow: 0 25px 60px rgba(0,0,0,0.8); }
-.border-\[\#2e241d\] { border: 1px solid #262b28; border-radius: 14px; padding: 18px; }
-.flex.items-center.justify-between { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #262b28; padding-bottom: 12px; margin-bottom: 14px; font-size: 12px; color: #d4af37; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
-.w-full.bg-\[\#261f1a\] { width: 100%; height: 6px; background: #262b28; border-radius: 99px; margin-bottom: 20px; overflow: hidden; }
-#progress-bar { height: 100%; background: linear-gradient(90deg, #2e6f40, #d4af37); transition: width 0.4s; }
-.flex.items-start { display: flex; gap: 12px; background: #212523; padding: 14px; border-radius: 12px; border-left: 3px solid #d4af37; margin-bottom: 18px; }
-#mascot-avatar { width: 44px; height: 44px; background: #161917; border: 1px solid #343b37; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 22px; flex-shrink: 0; }
-#mascot-name { font-size: 12px; font-weight: 700; color: #d4af37; margin-bottom: 3px; }
-#mascot-speech { font-size: 12px; color: #cfd6d2; line-height: 1.4; }
-#media-container { width: 100%; height: 150px; background: #0f1110; border: 1px solid #2d3330; border-radius: 12px; margin-bottom: 18px; display: flex; align-items: center; justify-content: center; overflow: hidden; text-align: center; color: #7c8781; font-size: 12px; }
-#media-img { width: 100%; height: 100%; object-fit: cover; }
-h2 { font-size: 16px; font-weight: 600; line-height: 1.45; color: #f7f3eb; margin-bottom: 18px; }
-#options-container { display: flex; flex-direction: column; gap: 10px; }
-.acad-btn { width: 100%; text-align: left; padding: 14px 16px; border-radius: 12px; background: #f4efe6; border: 2px solid #dcd3c4; color: #181a19; font-size: 13.5px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 12px; transition: 0.15s; text-decoration: none; box-shadow: 0 3px 0 #bfb5a4; }
-.acad-btn:hover:not(:disabled) { background: #ffffff; border-color: #2e6f40; transform: translateY(-1px); }
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #111312; color: #f4efe6; min-height: 100vh; display: flex; flex-direction: column; align-items: center; }
+
+/* Верхняя панель приложения */
+.app-header { position: fixed; top: 0; left: 0; right: 0; height: 60px; background: rgba(24, 26, 25, 0.95); backdrop-filter: blur(10px); border-bottom: 1px solid #262b28; display: flex; align-items: center; justify-content: space-between; padding: 0 16px; z-index: 100; max-width: 480px; margin: 0 auto; }
+.brand { display: flex; align-items: center; gap: 10px; }
+.brand-icon { font-size: 22px; }
+.brand-title { font-size: 13px; font-weight: 800; letter-spacing: 0.06em; color: #d4af37; }
+.brand-sub { font-size: 11px; color: #8c9690; }
+.header-stats { display: flex; gap: 8px; }
+.stat-pill { background: #212523; border: 1px solid #303633; padding: 5px 10px; border-radius: 10px; font-size: 12px; color: #e6dccf; }
+.stat-pill.gold { border-color: rgba(212, 175, 55, 0.4); color: #d4af37; }
+
+/* Рабочая область с отступами под верхнюю и нижнюю плашки */
+.app-content { width: 100%; max-width: 480px; padding: 76px 16px 88px; flex: 1; }
+.screen { animation: fadeIn 0.2s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+/* Главная страница и карточки разделов */
+.hero-card { background: linear-gradient(145deg, #1d211f, #161817); border: 1px solid #2d3330; border-radius: 18px; padding: 20px; margin-bottom: 20px; box-shadow: 0 12px 30px rgba(0,0,0,0.5); }
+.badge-gold { display: inline-block; font-size: 10px; font-weight: 700; letter-spacing: 0.05em; color: #d4af37; background: rgba(212, 175, 55, 0.12); border: 1px solid rgba(212, 175, 55, 0.3); padding: 4px 8px; border-radius: 6px; margin-bottom: 10px; }
+.hero-card h1 { font-size: 20px; font-weight: 700; margin-bottom: 8px; color: #f7f3eb; }
+.hero-card p { font-size: 13px; color: #b8c2bc; line-height: 1.45; margin-bottom: 16px; }
+.section-title { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #8c9690; margin-bottom: 12px; }
+.topics-grid { display: flex; flex-direction: column; gap: 10px; }
+.topic-card { background: #181a19; border: 1px solid #2a302d; border-radius: 14px; padding: 15px 16px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; transition: 0.15s; }
+.topic-card:hover { border-color: #d4af37; background: #1e2120; }
+.topic-info h4 { font-size: 15px; font-weight: 600; color: #f4efe6; margin-bottom: 3px; }
+.topic-info span { font-size: 12px; color: #8c9690; }
+.topic-arrow { color: #d4af37; font-weight: 700; font-size: 16px; }
+
+/* Экран тренировки */
+.practice-top { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 700; color: #d4af37; text-transform: uppercase; margin-bottom: 8px; }
+.progress-track { width: 100%; height: 6px; background: #262b28; border-radius: 99px; margin-bottom: 16px; overflow: hidden; }
+#progress-bar { height: 100%; background: linear-gradient(90deg, #2e6f40, #d4af37); transition: width 0.3s; }
+.mascot-box { display: flex; align-items: center; gap: 12px; background: #181a19; padding: 12px 14px; border-radius: 14px; border: 1px solid #2a302d; border-left: 3px solid #d4af37; margin-bottom: 16px; }
+#mascot-name { font-size: 12px; font-weight: 700; color: #d4af37; margin-bottom: 2px; }
+#mascot-speech { font-size: 12.5px; color: #cfd6d2; line-height: 1.35; }
+h2 { font-size: 17px; font-weight: 600; line-height: 1.45; color: #f7f3eb; margin-bottom: 16px; }
+
+/* Карточки вариантов ответа */
+#options-container { display: flex; flex-direction: column; gap: 11px; }
+.acad-btn { width: 100%; text-align: left; padding: 15px 16px; border-radius: 13px; background: #f4efe6; border: 2px solid #dcd3c4; color: #181a19; font-size: 15.5px; font-weight: 600; line-height: 1.35; cursor: pointer; display: flex; align-items: center; transition: 0.15s; text-decoration: none; box-shadow: 0 3px 0 #bfb5a4; }
 .acad-btn:active:not(:disabled) { transform: translateY(2px); box-shadow: none; }
-.acad-btn span:first-child { width: 26px; height: 26px; border-radius: 7px; background: #181a19; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; color: #d4af37; flex-shrink: 0; }
-#feedback-box { margin-top: 16px; padding: 14px; border-radius: 12px; font-size: 12.5px; line-height: 1.45; border: 1px solid #2e6f40; background: #16291d; color: #d1fae5; }
-#next-btn, #finish-screen a { justify-content: center; background: #2e6f40; color: #ffffff; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; margin-top: 16px; border: none; box-shadow: 0 4px 0 #1b4326; }
-#next-btn:hover, #finish-screen a:hover { background: #38824d; }
-#finish-screen { text-align: center; padding: 12px 0; }
-#finish-screen h3 { font-size: 20px; margin: 10px 0; color: #f7f3eb; }
-#finish-screen p { font-size: 13px; color: #cfd6d2; line-height: 1.5; margin-bottom: 18px; }
-.hidden { display: none !important; }
+.primary-btn { justify-content: center; background: #2e6f40; color: #ffffff; font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; border: none; box-shadow: 0 4px 0 #1b4326; margin-top: 14px; }
+.ghost-btn { justify-content: center; background: transparent; border: 1px solid #343b37; color: #9c8775; font-size: 13px; box-shadow: none; margin-top: 10px; }
+
+/* Разбор, видео и подсветка */
+#feedback-box { margin-top: 14px; padding: 14px; border-radius: 12px; font-size: 13px; line-height: 1.45; border: 1px solid #2e6f40; }
 .fb-win { background: #16291d !important; border-color: #2e6f40 !important; color: #86efac !important; }
 .fb-fail { background: #2d1414 !important; border-color: #991b1b !important; color: #fca5a5 !important; }
 .btn-win { background: #1c3826 !important; border-color: #2e6f40 !important; color: #ffffff !important; box-shadow: none !important; }
 .btn-fail { background: #3b1717 !important; border-color: #991b1b !important; color: #fca5a5 !important; box-shadow: none !important; }
+#media-container { width: 100%; height: 210px; background: #0f1110; border: 1px solid #2d3330; border-radius: 13px; margin-top: 14px; display: flex; align-items: center; justify-content: center; overflow: hidden; text-align: center; color: #7c8781; font-size: 12px; }
+#media-video, #media-img { width: 100%; height: 100%; object-fit: cover; }
+
+/* Финиш и страница курса */
+.finish-box { text-align: center; background: #181a19; border: 1px solid #2d3330; border-radius: 18px; padding: 24px 18px; }
+.finish-box h3 { font-size: 20px; margin: 10px 0; }
+.finish-box p { font-size: 13.5px; color: #cfd6d2; line-height: 1.5; margin-bottom: 16px; }
+.perks-list { list-style: none; margin-bottom: 18px; font-size: 13px; color: #e6dccf; line-height: 1.8; }
+
+/* Нижняя навигационная панель (Tab Bar) */
+.bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; height: 66px; background: rgba(24, 26, 25, 0.96); backdrop-filter: blur(12px); border-top: 1px solid #262b28; display: flex; justify-content: space-around; align-items: center; z-index: 100; max-width: 480px; margin: 0 auto; padding-bottom: env(safe-area-inset-bottom); }
+.nav-item { background: none; border: none; color: #7c8781; display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; padding: 6px 16px; transition: 0.15s; }
+.nav-item.active { color: #d4af37; }
+.nav-icon { font-size: 20px; }
+.nav-label { font-size: 11px; font-weight: 600; }
+.hidden { display: none !important; }

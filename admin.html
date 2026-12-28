@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Редактор Архива | Метод Пастера</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #111312; color: #f4efe6; padding: 20px; max-width: 820px; margin: 0 auto; }
+        h1 { font-size: 20px; color: #d4af37; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; }
+        .card { background: #181a19; border: 1px solid #2d3330; border-radius: 16px; padding: 20px; margin-bottom: 24px; }
+        label { display: block; font-size: 12px; color: #8c9690; margin-bottom: 5px; margin-top: 12px; font-weight: 600; }
+        input, textarea, select { width: 100%; background: #111312; border: 1px solid #343b37; color: #f4efe6; padding: 10px 12px; border-radius: 10px; font-size: 14px; font-family: inherit; }
+        input:focus, textarea:focus { outline: none; border-color: #d4af37; }
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .btn { background: #2e6f40; color: #fff; border: none; padding: 12px 20px; border-radius: 10px; font-weight: 700; cursor: pointer; margin-top: 16px; font-size: 14px; }
+        .btn:hover { background: #38824d; }
+        .btn-edit { background: #262b28; color: #d4af37; border: 1px solid #3a423e; padding: 6px 12px; border-radius: 8px; cursor: pointer; font-size: 12px; }
+        .btn-del { background: #3b1717; color: #fca5a5; border: 1px solid #7f1d1d; padding: 6px 12px; border-radius: 8px; cursor: pointer; font-size: 12px; margin-left: 6px; }
+        .q-item { background: #181a19; border: 1px solid #262b28; border-radius: 12px; padding: 14px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+        .q-meta { font-size: 11px; color: #d4af37; font-weight: 700; margin-bottom: 4px; }
+        .q-title { font-size: 14px; line-height: 1.4; color: #e6dccf; }
+        .toast { background: #16291d; border: 1px solid #2e6f40; color: #86efac; padding: 12px; border-radius: 10px; margin-bottom: 16px; font-size: 13px; }
+    </style>
+</head>
+<body>
+    <h1>
+        <span>🏛️ Редактор базы вопросов</span>
+        <a href="/" style="color: #8c9690; font-size: 13px; text-decoration: none;">← Вернуться в приложение</a>
+    </h1>
+
+    <div id="toast-msg" class="toast" style="display: none;">✅ Изменения успешно сохранены в базе данных!</div>
+
+    <div class="card">
+        <h3 id="form-title" style="font-size: 16px; margin-bottom: 8px;">Добавить или изменить вопрос</h3>
+        <form action="/api/admin/save" method="POST">
+            <input type="hidden" name="q_id" id="q_id" value="0">
+            
+            <div class="grid-2">
+                <div>
+                    <label>Пароль администратора *</label>
+                    <input type="password" name="password" id="admin-pass" placeholder="Введите пароль (paster2027)" required>
+                </div>
+                <div>
+                    <label>Раздел (тема)</label>
+                    <input type="text" name="topic" id="topic" value="Клетка" required>
+                </div>
+            </div>
+
+            <div class="grid-2">
+                <div>
+                    <label>Имя персонажа</label>
+                    <input type="text" name="char_name" id="char_name" value="Профессор Сова">
+                </div>
+                <div>
+                    <label>Реплика персонажа</label>
+                    <input type="text" name="char_phrase" id="char_phrase" value="Изучим препарат внимательнее...">
+                </div>
+            </div>
+
+            <label>Текст вопроса *</label>
+            <textarea name="text" id="text" rows="2" required></textarea>
+
+            <div class="grid-2">
+                <div><label>Вариант 1</label><input type="text" name="opt1" id="opt1" required></div>
+                <div><label>Вариант 2</label><input type="text" name="opt2" id="opt2" required></div>
+                <div><label>Вариант 3</label><input type="text" name="opt3" id="opt3" required></div>
+                <div><label>Вариант 4</label><input type="text" name="opt4" id="opt4" required></div>
+            </div>
+
+            <div class="grid-2">
+                <div>
+                    <label>Правильный ответ (в точности как один из вариантов) *</label>
+                    <input type="text" name="correct_option" id="correct_option" required>
+                </div>
+                <div>
+                    <label>Ссылка на 3D-видео (.mp4) или картинку</label>
+                    <input type="text" name="media_url" id="media_url" placeholder="/static/mito.mp4 или https://...">
+                </div>
+            </div>
+
+            <label>Разбор по ключам ФИПИ *</label>
+            <textarea name="explanation" id="explanation" rows="2" required></textarea>
+
+            <button type="submit" class="btn">💾 Сохранить в базу</button>
+            <button type="button" onclick="resetForm()" class="btn" style="background: #262b28; margin-left: 8px;">Очистить форму</button>
+        </form>
+    </div>
+
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+        <span style="font-size: 13px; color: #8c9690; font-weight: 700;">СПИСОК ВОПРОСОВ В БАЗЕ</span>
+        <select id="filter-topic" onchange="loadList()" style="width: auto; padding: 6px 12px;">
+            <option value="Все">Все разделы</option>
+            <option value="Клетка">Клетка</option>
+            <option value="Генетика">Генетика</option>
+            <option value="Анатомия">Анатомия</option>
+            <option value="Эволюция">Эволюция</option>
+            <option value="Экология">Экология</option>
+        </select>
+    </div>
+    <div id="questions-list"></div>
+
+    <script>
+        if (window.location.search.includes('saved=1')) {
+            document.getElementById('toast-msg').style.display = 'block';
+        }
+        // Запоминаем пароль в браузере, чтобы не вводить каждый раз
+        const savedPass = localStorage.getItem('paster_admin_pass');
+        if (savedPass) document.getElementById('admin-pass').value = savedPass;
+        document.getElementById('admin-pass').addEventListener('change', e => {
+            localStorage.setItem('paster_admin_pass', e.target.value);
+        });
+
+        let allQuestions = [];
+        async function loadList() {
+            const topic = document.getElementById('filter-topic').value;
+            const res = await fetch(`/api/questions?topic=${encodeURIComponent(topic)}&limit=500`);
+            allQuestions = await res.json();
+            const list = document.getElementById('questions-list');
+            list.innerHTML = '';
+            allQuestions.forEach(q => {
+                const div = document.createElement('div');
+                div.className = 'q-item';
+                div.innerHTML = `
+                    <div>
+                        <div class="q-meta">#${q.id} • ${q.topic} ${q.media_url ? '• 🎬 Видео прикреплено' : ''}</div>
+                        <div class="q-title">${q.text}</div>
+                    </div>
+                    <div style="flex-shrink: 0;">
+                        <button class="btn-edit" onclick="editQ(${q.id})">✏️ Изменить</button>
+                        <button class="btn-del" onclick="delQ(${q.id})">🗑️</button>
+                    </div>
+                `;
+                list.appendChild(div);
+            });
+        }
+
+        function editQ(id) {
+            const q = allQuestions.find(item => item.id === id);
+            if (!q) return;
+            document.getElementById('form-title').innerText = `Редактирование вопроса #${q.id}`;
+            document.getElementById('q_id').value = q.id;
+            document.getElementById('topic').value = q.topic;
+            document.getElementById('char_name').value = q.char_name;
+            document.getElementById('char_phrase').value = q.char_phrase;
+            document.getElementById('text').value = q.text;
+            document.getElementById('opt1').value = q.options[0];
+            document.getElementById('opt2').value = q.options[1];
+            document.getElementById('opt3').value = q.options[2];
+            document.getElementById('opt4').value = q.options[3];
+            document.getElementById('correct_option').value = q.correct_option;
+            document.getElementById('media_url').value = q.media_url || '';
+            document.getElementById('explanation').value = q.explanation;
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        async function delQ(id) {
+            const pass = document.getElementById('admin-pass').value;
+            if (!pass) return alert('Сначала введите пароль администратора в форме сверху!');
+            if (!confirm(`Удалить вопрос #${id}?`)) return;
+            const formData = new FormData();
+            formData.append('password', pass);
+            formData.append('q_id', id);
+            const res = await fetch('/api/admin/delete', { method: 'POST', body: formData });
+            if (res.ok) loadList();
+            else alert('Неверный пароль!');
+        }
+
+        function resetForm() {
+            document.getElementById('form-title').innerText = 'Добавить новый вопрос';
+            document.getElementById('q_id').value = 0;
+            document.getElementById('text').value = '';
+            document.getElementById('opt1').value = '';
+            document.getElementById('opt2').value = '';
+            document.getElementById('opt3').value = '';
+            document.getElementById('opt4').value = '';
+            document.getElementById('correct_option').value = '';
+            document.getElementById('media_url').value = '';
+            document.getElementById('explanation').value = '';
+        }
+
+        loadList();
+    </script>

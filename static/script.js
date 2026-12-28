@@ -1,8 +1,45 @@
-let questions = [], currentIndex = 0, xp = 0, hearts = 3;
+let questions = [], currentIndex = 0, xp = 0, hearts = 3, currentTopic = "Все";
 
-async function initGame() {
-    const res = await fetch('/api/questions');
+function switchTab(tabName) {
+    ['home', 'practice', 'course'].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.add('hidden');
+        document.getElementById(`nav-${t}`).classList.remove('active');
+    });
+    document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+    document.getElementById(`nav-${tabName}`).classList.add('active');
+    window.scrollTo(0, 0);
+}
+
+async function loadHomeStats() {
+    const res = await fetch('/api/stats');
+    const data = await res.json();
+    document.getElementById('total-db-count').innerText = data.total;
+    
+    const grid = document.getElementById('topics-grid');
+    grid.innerHTML = '';
+    const icons = { "Клетка": "🧬", "Генетика": "🧪", "Анатомия": "🫀", "Эволюция": "🦴", "Экология": "🌿" };
+    
+    data.topics.forEach(t => {
+        const card = document.createElement('div');
+        card.className = "topic-card";
+        card.innerHTML = `
+            <div class="topic-info">
+                <h4>${icons[t.name] || '🔬'} ${t.name}</h4>
+                <span>Доступно ${t.count} заданий в базе</span>
+            </div>
+            <div class="topic-arrow">➔</div>
+        `;
+        card.onclick = () => startTopic(t.name);
+        grid.appendChild(card);
+    });
+}
+
+async function startTopic(topicName) {
+    currentTopic = topicName;
+    currentIndex = 0;
+    const res = await fetch(`/api/questions?topic=${encodeURIComponent(topicName)}&limit=10`);
     questions = await res.json();
+    switchTab('practice');
     renderQuestion();
 }
 
@@ -11,6 +48,7 @@ function renderQuestion() {
     document.getElementById('game-screen').classList.remove('hidden');
     document.getElementById('finish-screen').classList.add('hidden');
     document.getElementById('topic-badge').innerText = q.topic;
+    document.getElementById('q-counter').innerText = `${currentIndex + 1} / ${questions.length}`;
     document.getElementById('question-text').innerText = q.text;
     document.getElementById('progress-bar').style.width = `${(currentIndex / questions.length) * 100}%`;
     document.getElementById('mascot-name').innerText = q.char_name;
@@ -88,19 +126,16 @@ function nextQuestion() {
     if (currentIndex < questions.length) { renderQuestion(); }
     else {
         document.getElementById('progress-bar').style.width = '100%';
-        document.getElementById('topic-badge').innerText = "ИТОГ ПРАКТИКУМА";
         document.getElementById('game-screen').classList.add('hidden');
         document.getElementById('finish-screen').classList.remove('hidden');
         document.getElementById('final-xp').innerText = xp;
-        document.getElementById('final-hearts').innerText = hearts;
     }
 }
 
 function restartGame() {
-    currentIndex = 0; xp = 0; hearts = 3;
-    document.getElementById('xp-score').innerText = xp;
+    hearts = 3;
     document.getElementById('hearts-count').innerText = hearts;
-    renderQuestion();
+    startTopic(currentTopic);
 }
 
-initGame();
+loadHomeStats();
