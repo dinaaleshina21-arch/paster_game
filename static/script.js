@@ -60,10 +60,25 @@ async function submitAnswer(qId, option, clickedBtn) {
 
     const q = questions[currentIndex];
     const mediaBox = document.getElementById('media-container');
-    const imgEl = document.getElementById('media-img'), phEl = document.getElementById('media-placeholder');
+    const imgEl = document.getElementById('media-img');
+    const vidEl = document.getElementById('media-video');
+    const phEl = document.getElementById('media-placeholder');
+    
     mediaBox.classList.remove('hidden');
-    if (q.media_url) { imgEl.src = q.media_url; imgEl.classList.remove('hidden'); phEl.classList.add('hidden'); }
-    else { imgEl.classList.add('hidden'); phEl.classList.remove('hidden'); }
+    imgEl.classList.add('hidden');
+    vidEl.classList.add('hidden');
+    phEl.classList.add('hidden');
+
+    if (q.media_url && q.media_url.endsWith('.mp4')) {
+        vidEl.src = q.media_url;
+        vidEl.classList.remove('hidden');
+        vidEl.play();
+    } else if (q.media_url) {
+        imgEl.src = q.media_url;
+        imgEl.classList.remove('hidden');
+    } else {
+        phEl.classList.remove('hidden');
+    }
 
     document.getElementById('next-btn').classList.remove('hidden');
 }
