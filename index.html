@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Метод Пастера | Кабинет Естествоиспытателя</title>
     <link rel="stylesheet" href="/static/style.css">
+    <script src="https://unpkg.com"></script>
 </head>
 <body class="min-h-screen flex flex-col items-center justify-center p-4">
     <div class="w-full max-w-md">
@@ -21,21 +22,18 @@
             </div>
             <div id="game-screen">
                 <div class="flex items-start">
-                    <div id="mascot-avatar">🦉</div>
+                    <lottie-player id="mascot-lottie" src="/static/mascot.json" background="transparent" speed="1" style="width: 54px; height: 54px; flex-shrink: 0;" loop autoplay></lottie-player>
                     <div>
                         <div id="mascot-name">Наставник</div>
                         <div id="mascot-speech">Подготовка препаратов...</div>
                     </div>
                 </div>
 
-                <!-- Вопрос и варианты ответов сразу на первом экране -->
                 <h2 id="question-text">Загружаем рукопись...</h2>
                 <div id="options-container"></div>
 
-                <!-- Плашка с текстовым разбором ФИПИ (появляется после ответа) -->
                 <div id="feedback-box" class="hidden"></div>
 
-                <!-- Окно для 3D-препарата (появляется ПОСЛЕ ответа ниже текста, но выше кнопки) -->
                 <div id="media-container" class="hidden" style="margin-top: 14px; margin-bottom: 0;">
                     <div id="media-placeholder">
                         <span style="font-size: 22px; display: block; margin-bottom: 4px; opacity: 0.7;">🔬</span>
